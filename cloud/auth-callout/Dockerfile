@@ -20,7 +20,7 @@
 # own Artifact Registry. Intentionally has no default — a hardcoded one named a
 # registry only one project can read.
 ARG DOCKER_HUB_MIRROR
-FROM --platform=$BUILDPLATFORM ${DOCKER_HUB_MIRROR}/golang:1.25-alpine AS builder
+FROM --platform=$BUILDPLATFORM ${DOCKER_HUB_MIRROR}/golang:1.27.5-alpine AS builder
 
 # Set the working directory inside the container
 WORKDIR /app

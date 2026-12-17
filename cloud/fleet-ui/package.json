@@ -14,7 +14,7 @@
     "@tanstack/react-table": "^8.21.3",
     "@vis.gl/react-google-maps": "^1.7.1",
     "nats": "^2.29.3",
-    "next": "16.3.4",
+    "next": "16.4.6",
     "next-auth": "^4.24.15",
     "pg": "^8.20.0",
     "protobufjs": "^8.6.0",
@@ -32,7 +32,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.1",
+    "eslint-config-next": "16.4.6",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
     "tailwindcss": "^4",
@@ -40,6 +40,6 @@
     "typescript": "^5"
   },
   "overrides": {
-      "sharp": "npm:noop-package@1.0.0"
+    "sharp": "npm:noop-package@1.0.0"
   }
 }

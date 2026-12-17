@@ -147,4 +147,83 @@ mod tests {
         assert!(!has_factory_operator_role(&without));
         assert!(!has_factory_operator_role(&none));
     }
+
+    // The signature and claim checks of verify(), with a key generated for the test.
+    mod verify {
+        use super::super::*;
+        use aws_lc_rs::encoding::AsDer;
+        use aws_lc_rs::rsa::{KeyPair, KeySize, PublicKeyComponents};
+        use aws_lc_rs::signature::KeyPair as _;
+        use jsonwebtoken::{encode, EncodingKey, Header};
+        use serde_json::json;
+
+        const ISSUER: &str = "https://keycloak.test/realms/nexus";
+
+        fn setup() -> (KeycloakVerifier, EncodingKey) {
+            let kp = KeyPair::generate(KeySize::Rsa2048).unwrap();
+            let public = PublicKeyComponents::<Vec<u8>>::from(kp.public_key());
+            let verifier = KeycloakVerifier::new(ISSUER.into(), None);
+            verifier.keys.try_write().unwrap().insert(
+                "k1".into(),
+                DecodingKey::from_rsa_raw_components(&public.n, &public.e),
+            );
+            let der = AsDer::<aws_lc_rs::encoding::Pkcs8V1Der>::as_der(&kp).unwrap();
+            let pem = format!(
+                "-----BEGIN PRIVATE KEY-----\n{}\n-----END PRIVATE KEY-----\n",
+                base64::Engine::encode(&base64::engine::general_purpose::STANDARD, der.as_ref())
+            );
+            (verifier, EncodingKey::from_rsa_pem(pem.as_bytes()).unwrap())
+        }
+
+        fn token(key: &EncodingKey, claims: serde_json::Value) -> String {
+            let mut header = Header::new(Algorithm::RS256);
+            header.kid = Some("k1".into());
+            encode(&header, &claims, key).unwrap()
+        }
+
+        fn in_one_hour() -> u64 {
+            jsonwebtoken::get_current_timestamp() + 3600
+        }
+
+        #[tokio::test]
+        async fn a_valid_token_is_accepted() {
+            let (v, key) = setup();
+            let t = token(
+                &key,
+                json!({"exp": in_one_hour(), "iss": ISSUER,
+                "realm_access": {"roles": ["factory-operator"]}}),
+            );
+            let claims = v.verify(&t).await.expect("valid token");
+            assert!(has_factory_operator_role(&claims));
+        }
+
+        #[tokio::test]
+        async fn a_wrong_issuer_is_rejected() {
+            let (v, key) = setup();
+            let t = token(&key, json!({"exp": in_one_hour(), "iss": "https://other"}));
+            assert!(v.verify(&t).await.is_err());
+        }
+
+        #[tokio::test]
+        async fn an_expired_token_is_rejected() {
+            let (v, key) = setup();
+            let t = token(&key, json!({"exp": 1, "iss": ISSUER}));
+            assert!(v.verify(&t).await.is_err());
+        }
+
+        #[tokio::test]
+        async fn an_expiry_that_is_not_a_number_is_rejected() {
+            let (v, key) = setup();
+            let t = token(&key, json!({"exp": "9999999999", "iss": ISSUER}));
+            assert!(v.verify(&t).await.is_err());
+        }
+
+        #[tokio::test]
+        async fn a_token_signed_with_another_key_is_rejected() {
+            let (v, _) = setup();
+            let (_, other) = setup();
+            let t = token(&other, json!({"exp": in_one_hour(), "iss": ISSUER}));
+            assert!(v.verify(&t).await.is_err());
+        }
+    }
 }
