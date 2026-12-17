@@ -50,36 +50,45 @@ resource "google_service_account_iam_member" "workload_identity_user_bigtable_co
   depends_on         = [google_container_cluster.gke_cluster]
 }
 
-resource "google_service_account" "data_api_bigtable_connector" {
-  account_id   = "data-api-bigtable-connector"
-  display_name = "Data API to Bigtable Connector Service Account"
+resource "google_service_account" "fleet_ui_gsa" {
+  account_id   = "fleet-ui-gsa"
+  display_name = "FleetView Service Account"
   depends_on   = [google_project_service.project_apis]
 }
 
-resource "google_project_iam_member" "data_api_bigtable_connector_user" {
+resource "google_project_iam_member" "fleet_ui_gsa_bigtable" {
   project = var.project_id
   role    = "roles/bigtable.reader"
-  member  = "serviceAccount:${google_service_account.data_api_bigtable_connector.email}"
+  member  = "serviceAccount:${google_service_account.fleet_ui_gsa.email}"
 }
 
-resource "google_project_iam_member" "data_api_bigtable_connector_cloudsql" {
+resource "google_project_iam_member" "fleet_ui_gsa_cloudsql" {
   project = var.project_id
   role    = "roles/cloudsql.client"
-  member  = "serviceAccount:${google_service_account.data_api_bigtable_connector.email}"
+  member  = "serviceAccount:${google_service_account.fleet_ui_gsa.email}"
 }
 
 resource "google_service_account_iam_member" "workload_identity_user_data_web_client" {
-  service_account_id = google_service_account.data_api_bigtable_connector.name
+  service_account_id = google_service_account.fleet_ui_gsa.name
   role               = "roles/iam.workloadIdentityUser"
   member             = "serviceAccount:${var.project_id}.svc.id.goog[sample-services/data-web-client-ksa]"
   depends_on         = [google_container_cluster.gke_cluster]
 }
 
-# vin-registry needs Cloud SQL access only, which this account already carries
-# (roles/cloudsql.client above) — so it reuses it instead of adding another
-# service account and another role binding.
+resource "google_service_account" "vin_registry_gsa" {
+  account_id   = "vin-registry-gsa"
+  display_name = "VIN Registry Service Account"
+  depends_on   = [google_project_service.project_apis]
+}
+
+resource "google_project_iam_member" "vin_registry_gsa_cloudsql" {
+  project = var.project_id
+  role    = "roles/cloudsql.client"
+  member  = "serviceAccount:${google_service_account.vin_registry_gsa.email}"
+}
+
 resource "google_service_account_iam_member" "workload_identity_user_vin_registry" {
-  service_account_id = google_service_account.data_api_bigtable_connector.name
+  service_account_id = google_service_account.vin_registry_gsa.name
   role               = "roles/iam.workloadIdentityUser"
   member             = "serviceAccount:${var.project_id}.svc.id.goog[base-services/vin-registry-ksa]"
   depends_on         = [google_container_cluster.gke_cluster]
@@ -175,7 +184,12 @@ output "bigtable_connector_sa_id" {
   description = "The ID of the Bigtable Connector Service Account"
 }
 
-output "data_api_bigtable_connector_sa_id" {
-  value       = google_service_account.data_api_bigtable_connector.account_id
-  description = "The ID of the Data API Bigtable Connector Service Account"
+output "fleet_ui_sa_id" {
+  value       = google_service_account.fleet_ui_gsa.account_id
+  description = "The ID of the FleetView Service Account"
+}
+
+output "vin_registry_sa_id" {
+  value       = google_service_account.vin_registry_gsa.account_id
+  description = "The ID of the VIN Registry Service Account"
 }
