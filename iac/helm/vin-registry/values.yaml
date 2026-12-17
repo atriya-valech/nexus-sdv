@@ -26,8 +26,8 @@ service:
   port: 8080
 
 gcpProjectId: ""
-# Reuses the data-api/bigtable-connector service account, which already holds
-# roles/cloudsql.client. Terraform binds it to this chart's KSA as well.
+# Set at deploy time to the vin-registry-gsa service account (roles/cloudsql.client).
+# Terraform binds that account to this chart's KSA.
 gcpServiceAccountEmail: ""
 
 database:

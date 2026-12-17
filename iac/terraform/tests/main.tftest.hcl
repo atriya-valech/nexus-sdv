@@ -76,11 +76,15 @@ run "test_terraform_plan" {
     error_message = "Bigtable Connector SA ID incorrect"
   }
   assert {
-    condition     = google_service_account.data_api_bigtable_connector.account_id == output.data_api_bigtable_connector_sa_id
-    error_message = "Data API Bigtable Connector SA ID incorrect"
+    condition     = google_service_account.fleet_ui_gsa.account_id == output.fleet_ui_sa_id
+    error_message = "FleetView SA ID incorrect"
   }
   assert {
-    condition     = google_service_account.oidc-sa.account_id == output.oidc_sa_id
+    condition     = google_service_account.vin_registry_gsa.account_id == output.vin_registry_sa_id
+    error_message = "VIN Registry SA ID incorrect"
+  }
+  assert {
+    condition     = one(google_service_account.oidc-sa[*].account_id) == output.oidc_sa_id
     error_message = "OIDC SA ID incorrect"
   }
 
@@ -124,11 +128,11 @@ run "test_terraform_plan" {
 
   # Workload Federation
   assert {
-    condition     = google_iam_workload_identity_pool.workload-identity-pool.workload_identity_pool_id == output.workload_identity_pool_id
+    condition     = one(google_iam_workload_identity_pool.workload-identity-pool[*].workload_identity_pool_id) == output.workload_identity_pool_id
     error_message = "Workload Identity Pool ID incorrect"
   }
   assert {
-    condition     = google_iam_workload_identity_pool_provider.workload-identity-provider.workload_identity_pool_provider_id == output.workload_identity_pool_provider_id
+    condition     = one(google_iam_workload_identity_pool_provider.workload-identity-provider[*].workload_identity_pool_provider_id) == output.workload_identity_pool_provider_id
     error_message = "Workload Identity Pool Provider ID incorrect"
   }
 }

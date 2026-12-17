@@ -135,7 +135,8 @@ Terraform provisions one service account per workload plus the cluster and CI id
 | `bigtable-connector` | NATS-Bigtable connector (Bigtable writes) |
 | `external-secrets-gsa` | External Secrets Operator (Secret Manager) |
 | `registration-gsa` | Registration server |
-| `data-api-bigtable-connector` | FleetView and VIN registry (Bigtable reads, Cloud SQL) |
+| `fleet-ui-gsa` | FleetView (Bigtable reads, Cloud SQL) |
+| `vin-registry-gsa` | VIN registry (Cloud SQL) |
 | `factory-helper-gsa` | Factory helper (CA Service certificate requests) |
 | `<env>-gke-nodes` | GKE node pool identity |
 | `<env>-sa-github-oidc` | GitHub Actions through Workload Identity Federation. Created only with `enable_github_oidc` |

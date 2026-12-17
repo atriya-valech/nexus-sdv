@@ -348,7 +348,7 @@ fi
 # together.
 if wants service-accounts; then
     section "Service accounts"
-    local_sas="keycloak-gsa bigtable-connector data-api-bigtable-connector external-secrets-gsa registration-gsa factory-helper-gsa"
+    local_sas="keycloak-gsa bigtable-connector fleet-ui-gsa vin-registry-gsa external-secrets-gsa registration-gsa factory-helper-gsa"
     for sa in $local_sas; do
         email="${sa}@${PROJECT}.iam.gserviceaccount.com"
         q iam service-accounts describe "$email" --project="$PROJECT" >/dev/null 2>&1 || continue
