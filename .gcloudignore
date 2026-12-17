@@ -1,27 +1,25 @@
+# Version control
 .git
 .gitignore
 
 # Node
 node_modules/
-sample-clients/data-web-client/.next/
-sample-clients/data-web-client/out/
+cloud/fleet-ui/.next/
+cloud/fleet-ui/out/
 
 # Python
 __pycache__/
 *.pyc
 .venv/
-.env/
 
-# Rust
+# Environment files may hold credentials
+**/.env
+
+# Rust and Go build output
 target/
-
-# Go build artifacts
 vendor/
 
-# Test recordings
-sample-clients/telemetry-subscriber/recordings/
-
-# Certificates (fetched at deploy time)
+# Certificates and keys, fetched at deploy time
 certificates/
 *.pem
 *.key
@@ -31,3 +29,13 @@ certificates/
 iac/terraform/.terraform/
 iac/terraform/*.tfstate
 iac/terraform/*.tfstate.backup
+
+# Local-only tooling and records, never uploaded
+/.local
+/.omp/
+/.executor/
+/docs/executor/
+.superpowers/
+
+# macOS Finder metadata, never uploaded
+.DS_Store

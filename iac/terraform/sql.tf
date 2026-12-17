@@ -1,3 +1,17 @@
+# Copyright (c) 2026 Valtech Mobility, All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#         http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 resource "google_sql_database_instance" "sql_db" {
   name             = "cloud-sql-${var.environment}"
   database_version = "POSTGRES_15"
@@ -30,7 +44,7 @@ resource "google_sql_database_instance" "sql_db" {
   }
 
   deletion_protection = false
-  depends_on = [google_project_service.project_apis, google_service_networking_connection.psc_connection]
+  depends_on          = [google_project_service.project_apis, google_service_networking_connection.psc_connection]
 }
 
 resource "google_sql_database" "database_keycloak" {
@@ -54,9 +68,9 @@ resource "random_password" "keycloak_db_user_password" {
 
 # Create the keycloak database user
 resource "google_sql_user" "keycloak_user" {
-  name            = "keycloak"
-  instance        = google_sql_database_instance.sql_db.name
-  password        = random_password.keycloak_db_user_password.result
+  name     = "keycloak"
+  instance = google_sql_database_instance.sql_db.name
+  password = random_password.keycloak_db_user_password.result
   # Bootstrap re-runs have been observed planning a deletion of these SQL users,
   # causing a "role cannot be dropped because some objects depend on it" error.
   # The exact root cause is unknown — likely the SQL instance being replaced
@@ -120,8 +134,8 @@ output "sql_user_name" {
 # ==============================================================================
 
 resource "google_sql_database" "database_nexus_acl" {
-  name     = "nexus_acl"
-  instance = google_sql_database_instance.sql_db.name
+  name       = "nexus_acl"
+  instance   = google_sql_database_instance.sql_db.name
   depends_on = [google_project_service.project_apis]
 }
 
